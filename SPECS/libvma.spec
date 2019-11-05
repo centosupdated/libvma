@@ -1,6 +1,6 @@
 Name: libvma
-Version: 8.7.3
-Release: 0.1%{?dist}
+Version: 8.7.7
+Release: 1%{?dist}
 Summary: A library for boosting TCP and UDP traffic (over RDMA hardware)
 
 License: GPLv2 or BSD
@@ -84,6 +84,9 @@ mv $RPM_BUILD_ROOT%{_sysconfdir}/systemd/system/vma.service $RPM_BUILD_ROOT%{_un
 %{_bindir}/vma_stats
 
 %changelog
+* Fri May 31 2019 Jarod Wilson <jarod@redhat.com> - 8.7.7-1
+- Update to upstream v8.7.7 stable release
+
 * Thu Nov 08 2018 Jarod Wilson <jarod@redhat.com> - 8.7.3-0.1
 - Rebase to upstream v8.7.3 pre-release
 - Resolves: rhbz#1648011
