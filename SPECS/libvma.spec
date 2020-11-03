@@ -1,5 +1,5 @@
 Name: libvma
-Version: 8.9.5
+Version: 9.0.2
 Release: 1%{?dist}
 Summary: A library for boosting TCP and UDP traffic (over RDMA hardware)
 
@@ -81,6 +81,10 @@ rm -f $RPM_BUILD_ROOT%{_libdir}/*.la
 %{_bindir}/vma_stats
 
 %changelog
+* Wed Apr 15 2020 Honggang Li <honli@redhat.com> - 9.0.2-1
+- Update to upstream v9.0.2 release
+- Resolves: rhbz#1789385
+
 * Tue Jul 23 2019 Jarod Wilson <jarod@redhat.com> - 8.9.5-1
 - Update to upstream v8.9.5 release
 - Resolves: rhbz#1722259
