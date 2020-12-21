@@ -1,86 +1,111 @@
+%{!?configure_options: %global configure_options %{nil}}
+
 Name: libvma
-Version: 9.0.2
+Version: 9.2.2
 Release: 1%{?dist}
 Summary: A library for boosting TCP and UDP traffic (over RDMA hardware)
 
 License: GPLv2 or BSD
 Url: https://github.com/Mellanox/libvma
-# Source: http://github.com/Mellanox/%{name}/archive/%{version}.tar.gz
-# Upstream tarballs have no package name in them, locally renaming
-Source: %{name}-%{version}.tar.gz
-#arm is excluded since libvma fails to compile on arm. 
-# utils are only built for x86_64, ppc64/ppc64le, & arm64/aarch64
-#Reason: libvma uses assembly commands that are not supported by arm.
-ExcludeArch: %{arm} s390 s390x i686 ppc
-Requires: pam
-Requires(post): /sbin/ldconfig
-Requires(postun): /sbin/ldconfig
-Requires: libmlx5 >= 1.2.1
+Source0: https://github.com/Mellanox/libvma/archive/%{version}/%{name}-%{version}.tar.gz
+Patch0: 0002-Update-systemctl-files.patch
+Patch1: 0003-Remove-30-libvma-limits.patch
+Patch2: 0004-Use-vmad-for-systemd.patch
+Patch3: 0005-Fix-issues-for-gcc-11.patch
 
-BuildRequires: librdmacm-devel libibverbs-devel libnl3-devel
-BuildRequires: automake autoconf libtool
-BuildRequires: libibverbs-devel >= 1.2.1
+# libvma currently supports only the following architectures
+ExclusiveArch: x86_64 ppc64le ppc64 aarch64
+
+BuildRequires: pkgconfig
+BuildRequires: automake
+BuildRequires: autoconf
+BuildRequires: libtool
+BuildRequires: gcc-c++
+BuildRequires: rdma-core-devel
+BuildRequires: systemd-rpm-macros
+BuildRequires: pkgconfig(libnl-3.0)
+BuildRequires: pkgconfig(libnl-route-3.0)
 
 %description
-libvma is a LD_PRELOAD-able library that boosts performance
-of TCP and UDP traffic.
-It allows application written over standard socket API to handle 
-fast path data traffic from user space over Ethernet and/or 
-Infiniband with full network stack bypass and get better throughput, 
+libvma is a LD_PRELOAD-able library that boosts performance of TCP and
+UDP traffic. It allows application written over standard socket API to
+handle fast path data traffic from user space over Ethernet and/or
+Infiniband with full network stack bypass and get better throughput,
 latency and packets/sec rate.
+
 No application binary change is required for that.
-libvma is supported by RDMA capable devices that support
-"verbs" IBV_QPT_RAW_PACKET QP for Ethernet and/or IBV_QPT_UD QP for IPoIB.
+libvma is supported by RDMA capable devices that support "verbs"
+IBV_QPT_RAW_PACKET QP for Ethernet and/or IBV_QPT_UD QP for IPoIB.
 
 %package devel
-Summary: Header files required to develop with libvma 
+Summary: Header files required to develop with libvma
 Requires: %{name}%{?_isa} = %{version}-%{release}
 
 %description devel
-Headers files required to develop with the libvma library.
+This package includes headers for building programs with libvma's
+interfaces.
 
 %package utils
-Summary: Libvma utilities
+Summary: Utilities used with libvma
 Requires: %{name}%{?_isa} = %{version}-%{release}
 
 %description utils
-Tools for collecting and analyzing libvma statistic.
+This package contains the tool for collecting and analyzing libvma statistic.
 
 %prep
 %setup -q
+%autosetup -p1
 
 %build
-./autogen.sh
-%configure 
-make %{?_smp_mflags} V=1
+export revision=1
+if [ ! -e configure ] && [ -e autogen.sh ]; then
+    VMA_RELEASE=1 ./autogen.sh
+fi
+
+%configure %{?configure_options}
+%{make_build}
 
 %install
-%make_install mydoc_DATA=
-rm -f $RPM_BUILD_ROOT%{_libdir}/*.la
+%{make_install}
 
-%post -p /sbin/ldconfig
-%postun -p /sbin/ldconfig
+find $RPM_BUILD_ROOT%{_libdir} -name '*.la' -delete
+install -D -m 644 contrib/scripts/vma.service $RPM_BUILD_ROOT/%{_prefix}/lib/systemd/system/vma.service
+
+%post
+%systemd_post vma.service
+
+%preun
+%systemd_preun vma.service
+
+%postun
+%systemd_postun_with_restart vma.service
 
 %files
-%{_libdir}/%{name}*.so.*
-#libvma.so in needed in the main package so that 
-#'LD_PRELOAD=libvma.so <command>' works.
-%{_libdir}/%{name}.so
-%{_sbindir}/vma
-%{_sbindir}/vmad
-%{_unitdir}/vma.service
-%license COPYING LICENSE
-%doc README.txt journal.txt VMA_VERSION
+%{_libdir}/%{name}.so*
+%dir %{_pkgdocdir}
+%doc %{_pkgdocdir}/README.txt
+%doc %{_pkgdocdir}/journal.txt
+%doc %{_pkgdocdir}/VMA_VERSION
 %config(noreplace) %{_sysconfdir}/libvma.conf
-%config(noreplace) %{_sysconfdir}/security/limits.d/30-libvma-limits.conf
+%{_sbindir}/vmad
+%{_prefix}/lib/systemd/system/vma.service
+%license COPYING LICENSE
+%{_mandir}/man7/vma.*
+%{_mandir}/man8/vmad.*
 
 %files devel
-%{_includedir}/*
+%dir %{_includedir}/mellanox
+%{_includedir}/mellanox/vma_extra.h
 
 %files utils
 %{_bindir}/vma_stats
+%{_mandir}/man8/vma_stats.*
 
 %changelog
+* Wed Dec 16 2020 Honggang Li <honli@redhat.com> - 9.2.2-1
+- Update to upstream v9.2.2 release
+- Resolves: rhbz#1851727
+
 * Wed Apr 15 2020 Honggang Li <honli@redhat.com> - 9.0.2-1
 - Update to upstream v9.0.2 release
 - Resolves: rhbz#1789385
