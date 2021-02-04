@@ -2,7 +2,7 @@
 
 Name: libvma
 Version: 9.2.2
-Release: 1%{?dist}
+Release: 2%{?dist}
 Summary: A library for boosting TCP and UDP traffic (over RDMA hardware)
 
 License: GPLv2 or BSD
@@ -12,6 +12,7 @@ Patch0: 0002-Update-systemctl-files.patch
 Patch1: 0003-Remove-30-libvma-limits.patch
 Patch2: 0004-Use-vmad-for-systemd.patch
 Patch3: 0005-Fix-issues-for-gcc-11.patch
+Patch4: 0001-utils-skip-team-interface-when-check-bonding.patch
 
 # libvma currently supports only the following architectures
 ExclusiveArch: x86_64 ppc64le ppc64 aarch64
@@ -102,6 +103,10 @@ install -D -m 644 contrib/scripts/vma.service $RPM_BUILD_ROOT/%{_prefix}/lib/sys
 %{_mandir}/man8/vma_stats.*
 
 %changelog
+* Thu Feb 04 2021 Honggang Li <honli@redhat.com> - 9.2.2-2
+- Skip team interface when check bonding
+- Resolves: rhbz#1916670
+
 * Wed Dec 16 2020 Honggang Li <honli@redhat.com> - 9.2.2-1
 - Update to upstream v9.2.2 release
 - Resolves: rhbz#1851727
