@@ -1,18 +1,14 @@
 %{!?configure_options: %global configure_options %{nil}}
 
 Name: libvma
-Version: 9.2.2
-Release: 2%{?dist}
+Version: 9.3.1
+Release: 1%{?dist}
 Summary: A library for boosting TCP and UDP traffic (over RDMA hardware)
 
 License: GPLv2 or BSD
 Url: https://github.com/Mellanox/libvma
 Source0: https://github.com/Mellanox/libvma/archive/%{version}/%{name}-%{version}.tar.gz
-Patch0: 0002-Update-systemctl-files.patch
-Patch1: 0003-Remove-30-libvma-limits.patch
-Patch2: 0004-Use-vmad-for-systemd.patch
-Patch3: 0005-Fix-issues-for-gcc-11.patch
-Patch4: 0001-utils-skip-team-interface-when-check-bonding.patch
+Patch0: 0001-Fix-fc35-issues.patch
 
 # libvma currently supports only the following architectures
 ExclusiveArch: x86_64 ppc64le ppc64 aarch64
@@ -26,6 +22,7 @@ BuildRequires: rdma-core-devel
 BuildRequires: systemd-rpm-macros
 BuildRequires: pkgconfig(libnl-3.0)
 BuildRequires: pkgconfig(libnl-route-3.0)
+BuildRequires: make
 
 %description
 libvma is a LD_PRELOAD-able library that boosts performance of TCP and
@@ -84,9 +81,8 @@ install -D -m 644 contrib/scripts/vma.service $RPM_BUILD_ROOT/%{_prefix}/lib/sys
 %files
 %{_libdir}/%{name}.so*
 %dir %{_pkgdocdir}
-%doc %{_pkgdocdir}/README.txt
-%doc %{_pkgdocdir}/journal.txt
-%doc %{_pkgdocdir}/VMA_VERSION
+%doc %{_pkgdocdir}/README
+%doc %{_pkgdocdir}/CHANGES
 %config(noreplace) %{_sysconfdir}/libvma.conf
 %{_sbindir}/vmad
 %{_prefix}/lib/systemd/system/vma.service
@@ -103,6 +99,10 @@ install -D -m 644 contrib/scripts/vma.service $RPM_BUILD_ROOT/%{_prefix}/lib/sys
 %{_mandir}/man8/vma_stats.*
 
 %changelog
+* Tue Jul 06 2021 Honggang Li <honli@redhat.com> - 9.3.1-1
+- Bump version to 9.3.1
+- Resolves: rhbz#1915316
+
 * Thu Feb 04 2021 Honggang Li <honli@redhat.com> - 9.2.2-2
 - Skip team interface when check bonding
 - Resolves: rhbz#1916670
