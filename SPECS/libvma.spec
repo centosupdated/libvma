@@ -1,14 +1,13 @@
 %{!?configure_options: %global configure_options %{nil}}
 
 Name: libvma
-Version: 9.3.1
+Version: 9.4.0
 Release: 1%{?dist}
 Summary: A library for boosting TCP and UDP traffic (over RDMA hardware)
 
 License: GPLv2 or BSD
 Url: https://github.com/Mellanox/libvma
 Source0: https://github.com/Mellanox/libvma/archive/%{version}/%{name}-%{version}.tar.gz
-Patch0: 0001-Fix-fc35-issues.patch
 
 # libvma currently supports only the following architectures
 ExclusiveArch: x86_64 ppc64le ppc64 aarch64
@@ -68,6 +67,7 @@ fi
 
 find $RPM_BUILD_ROOT%{_libdir} -name '*.la' -delete
 install -D -m 644 contrib/scripts/vma.service $RPM_BUILD_ROOT/%{_prefix}/lib/systemd/system/vma.service
+rm -f $RPM_BUILD_ROOT/%{_sysconfdir}/init.d/vma
 
 %post
 %systemd_post vma.service
@@ -99,6 +99,10 @@ install -D -m 644 contrib/scripts/vma.service $RPM_BUILD_ROOT/%{_prefix}/lib/sys
 %{_mandir}/man8/vma_stats.*
 
 %changelog
+* Tue Nov 30 2021 Honggang Li <honli@redhat.com> - 9.4.0-1
+- Bump version to 9.4.0
+- Resolves: rhbz#1982205
+
 * Tue Jul 06 2021 Honggang Li <honli@redhat.com> - 9.3.1-1
 - Bump version to 9.3.1
 - Resolves: rhbz#1915316
